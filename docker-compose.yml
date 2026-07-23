@@ -1,0 +1,80 @@
+services:
+  git-server:
+    build:
+      context: .
+      dockerfile: git-server.Dockerfile
+    image: practical-git-server:local
+    container_name: practical-git-server
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ ! -f /srv/git/practical.git/HEAD ]; then
+          git init --bare /srv/git/practical.git
+        fi
+        exec git daemon \
+          --reuseaddr \
+          --base-path=/srv/git \
+          --export-all \
+          --enable=receive-pack \
+          --verbose \
+          /srv/git
+    ports:
+      - "127.0.0.1:9418:9418"
+    volumes:
+      - git-repositories:/srv/git
+
+  web:
+    image: httpd:2.4-alpine
+    container_name: practical-web-server
+    restart: unless-stopped
+
+    ports:
+      - "8080:80"
+      - "443:443"
+
+    environment:
+      WEB_USERNAME: admin
+      WEB_PASSWORD: "REDACTED_WEB_PASSWORD"
+
+    volumes:
+      - ./html:/usr/local/apache2/htdocs:ro
+      - ./certs:/usr/local/apache2/conf/certs:ro
+
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+
+        htpasswd -Bbc /usr/local/apache2/conf/.htpasswd \
+          "$${WEB_USERNAME}" "$${WEB_PASSWORD}"
+
+        cat >> /usr/local/apache2/conf/httpd.conf <<'APACHE_CONFIG'
+
+        LoadModule ssl_module modules/mod_ssl.so
+        LoadModule socache_shmcb_module modules/mod_socache_shmcb.so
+        Listen 443
+
+        <Directory "/usr/local/apache2/htdocs">
+          AuthType Basic
+          AuthName "Restricted Area"
+          AuthUserFile /usr/local/apache2/conf/.htpasswd
+          Require valid-user
+        </Directory>
+
+        <VirtualHost *:443>
+          ServerName localhost
+          DocumentRoot "/usr/local/apache2/htdocs"
+
+          SSLEngine on
+          SSLCertificateFile "/usr/local/apache2/conf/certs/server.crt"
+          SSLCertificateKeyFile "/usr/local/apache2/conf/certs/server.key"
+        </VirtualHost>
+        APACHE_CONFIG
+
+        exec httpd-foreground
+
+volumes:
+  git-repositories:

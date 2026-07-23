@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="search-page">
+    <section class="search-card" aria-labelledby="page-title">
+      <h1 id="page-title">Search</h1>
+      <p>Enter a term below to begin your search.</p>
+
+      <form class="search-form" action="/" method="get" role="search">
+        <label for="search-term">Search term</label>
+        <input
+          id="search-term"
+          name="q"
+          type="search"
+          placeholder="What are you looking for?"
+          required
+          autofocus
+        >
+        <button type="submit">Search</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
