@@ -83,6 +83,8 @@ services:
 
         ProxyPass "/api/" "http://backend:8000/api/"
         ProxyPassReverse "/api/" "http://backend:8000/api/"
+        ProxyPass "/result" "http://backend:8000/result"
+        ProxyPassReverse "/result" "http://backend:8000/result"
 
         <Directory "/usr/local/apache2/htdocs">
           AuthType Basic
@@ -92,6 +94,13 @@ services:
         </Directory>
 
         <Location "/api/">
+          AuthType Basic
+          AuthName "Restricted Area"
+          AuthUserFile /usr/local/apache2/conf/.htpasswd
+          Require valid-user
+        </Location>
+
+        <Location "/result">
           AuthType Basic
           AuthName "Restricted Area"
           AuthUserFile /usr/local/apache2/conf/.htpasswd

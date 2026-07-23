@@ -1,6 +1,6 @@
 import unittest
 
-from app import ValidationError, validate_search_term
+from app import ValidationError, build_result_page, validate_search_term
 
 
 class ValidateSearchTermTests(unittest.TestCase):
@@ -13,6 +13,12 @@ class ValidateSearchTermTests(unittest.TestCase):
         for value in (None, 42, "", " ", "a" * 101):
             with self.subTest(value=value), self.assertRaises(ValidationError):
                 validate_search_term(value)
+
+    def test_result_page_escapes_term_before_rendering(self):
+        page = build_result_page("one & two").decode("utf-8")
+        self.assertIn("one &amp; two", page)
+        self.assertNotIn("one & two</p>", page)
+        self.assertIn('href="/"', page)
 
     def test_rejects_markup_and_injection_metacharacters(self):
         for value in ("<script>alert(1)</script>", "' OR 1=1; --", "$(whoami)"):

@@ -59,6 +59,13 @@ function showStatus(message, type) {
   status.textContent = message;
 }
 
+function rejectSearch(searchInput, message) {
+  searchInput.value = "";
+  searchInput.setAttribute("aria-invalid", "true");
+  showStatus(message, "error");
+  searchInput.focus();
+}
+
 async function handleSearchSubmit(event) {
   event.preventDefault();
 
@@ -66,9 +73,7 @@ async function handleSearchSubmit(event) {
   const result = validateSearchTerm(searchInput.value);
 
   if (!result.valid) {
-    searchInput.setAttribute("aria-invalid", "true");
-    showStatus(result.error, "error");
-    searchInput.focus();
+    rejectSearch(searchInput, result.error);
     return;
   }
 
@@ -81,16 +86,11 @@ async function handleSearchSubmit(event) {
     const payload = await response.json();
 
     if (!response.ok) {
-      searchInput.setAttribute("aria-invalid", "true");
-      showStatus(payload.error || "The server rejected the search term.", "error");
+      rejectSearch(searchInput, payload.error || "The server rejected the search term.");
       return;
     }
 
-    searchInput.value = payload.term;
-    searchInput.setAttribute("aria-invalid", "false");
-
-    // textContent safely treats the server-validated value as text, not executable HTML.
-    showStatus(`Search term accepted: ${payload.term}`, "success");
+    window.location.assign(`/result?term=${encodeURIComponent(payload.term)}`);
   } catch {
     showStatus("The search service is temporarily unavailable.", "error");
   }

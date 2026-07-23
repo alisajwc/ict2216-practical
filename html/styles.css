@@ -78,6 +78,35 @@ button:hover {
   background: #1d4ed8;
 }
 
+.button-link {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  color: #ffffff;
+  background: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button-link:hover {
+  background: #1d4ed8;
+}
+
+.result-label {
+  margin-bottom: 0.5rem;
+}
+
+.result-term {
+  overflow-wrap: anywhere;
+  margin-bottom: 1.75rem;
+  color: #172033;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 .guidance,
 .status {
   margin: 0.75rem 0 0;
