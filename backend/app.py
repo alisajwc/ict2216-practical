@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
 from html import escape
@@ -19,6 +20,10 @@ ALLOWED_PUNCTUATION: Final = frozenset(" .,'_+#&()/-")
 
 class ValidationError(ValueError):
     """Raised when untrusted input does not satisfy the search-term contract."""
+
+
+class SearchStorageError(RuntimeError):
+    """Raised when a validated search term cannot be persisted."""
 
 
 def validate_search_term(value: object) -> str:
@@ -70,6 +75,20 @@ def build_result_page(term: str) -> bytes:
 </body>
 </html>
 """.encode("utf-8")
+
+
+def store_search_query(term: str) -> None:
+    """Store a validated term using parameterized SQL and a database timestamp."""
+    import psycopg
+
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
+            connection.execute(
+                'INSERT INTO "2403168" (search_query) VALUES (%s)',
+                (term,),
+            )
+    except (KeyError, psycopg.Error) as error:
+        raise SearchStorageError("Unable to store search query.") from error
 
 
 class SearchRequestHandler(BaseHTTPRequestHandler):
@@ -161,6 +180,16 @@ class SearchRequestHandler(BaseHTTPRequestHandler):
             return
         except ValidationError as error:
             self._send_json(HTTPStatus.UNPROCESSABLE_ENTITY, {"error": str(error)})
+            return
+
+
+        try:
+            store_search_query(term)
+        except SearchStorageError:
+            self._send_json(
+                HTTPStatus.SERVICE_UNAVAILABLE,
+                {"error": "The search service is temporarily unavailable."},
+            )
             return
 
         self._send_json(HTTPStatus.OK, {"term": term, "message": "Search term accepted."})

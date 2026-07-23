@@ -1,4 +1,22 @@
 services:
+  database:
+    image: postgres:17-alpine
+    container_name: practical-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: search_db
+      POSTGRES_USER: search_app
+      POSTGRES_PASSWORD: REDACTED_DATABASE_PASSWORD
+    volumes:
+      - database-data:/var/lib/postgresql/data
+      - ./database/001-create-search-table.sql:/docker-entrypoint-initdb.d/001-create-search-table.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U search_app -d search_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
   backend:
     build:
       context: .
@@ -6,6 +24,11 @@ services:
     image: practical-backend:local
     container_name: practical-backend
     restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://search_app:REDACTED_DATABASE_PASSWORD@database:5432/search_db
+    depends_on:
+      database:
+        condition: service_healthy
     read_only: true
     security_opt:
       - no-new-privileges:true
@@ -121,3 +144,4 @@ services:
 
 volumes:
   git-repositories:
+  database-data:
