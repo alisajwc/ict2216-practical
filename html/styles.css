@@ -77,3 +77,22 @@ button {
 button:hover {
   background: #1d4ed8;
 }
+
+.guidance,
+.status {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}
+
+.status {
+  min-height: 1.25rem;
+  font-weight: 700;
+}
+
+.status.error {
+  color: #b42318;
+}
+
+.status.success {
+  color: #18794e;
+}

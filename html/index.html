@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Search</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
   <main class="search-page">
@@ -19,11 +20,20 @@
           name="q"
           type="search"
           placeholder="What are you looking for?"
+          minlength="1"
+          maxlength="100"
+          autocomplete="off"
+          aria-describedby="search-guidance search-status"
           required
           autofocus
         >
         <button type="submit">Search</button>
       </form>
+
+      <p id="search-guidance" class="guidance">
+        Use 1–100 letters, numbers, spaces, or common search punctuation.
+      </p>
+      <p id="search-status" class="status" role="status" aria-live="polite"></p>
     </section>
   </main>
 </body>
