@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "lint:security": "eslint html/app.js playwright.config.js tests/ui/*.js",
     "test:ui": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.61.1"
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.61.1",
+    "eslint": "10.0.1",
+    "eslint-plugin-security": "4.0.1"
   }
 }
