@@ -10,8 +10,8 @@ module.exports = defineConfig({
   use: {
     baseURL: process.env.BASE_URL || "http://127.0.0.1:8080",
     httpCredentials: {
-      username: "admin",
-      password: "REDACTED_WEB_PASSWORD"
+      username: process.env.WEB_USERNAME || "admin",
+      password: process.env.WEB_PASSWORD || ""
     },
     trace: "retain-on-failure",
     screenshot: "only-on-failure"

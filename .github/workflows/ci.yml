@@ -15,6 +15,10 @@ jobs:
     name: Integration tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      WEB_USERNAME: admin
+      WEB_PASSWORD: ci_only_web_password
+      POSTGRES_PASSWORD: ci_only_database_password
 
     steps:
       - name: Check out repository
@@ -34,18 +38,18 @@ jobs:
           set -euo pipefail
 
           curl --fail --silent --show-error \
-            --user 'admin:REDACTED_WEB_PASSWORD' \
+            --user "${WEB_USERNAME}:${WEB_PASSWORD}" \
             http://127.0.0.1:8080/ > /dev/null
 
           response="$(curl --fail --silent --show-error \
-            --user 'admin:REDACTED_WEB_PASSWORD' \
+            --user "${WEB_USERNAME}:${WEB_PASSWORD}" \
             --header 'Content-Type: application/json' \
             --data '{"term":"CI integration test"}' \
             http://127.0.0.1:8080/api/search)"
           grep --fixed-strings 'CI integration test' <<< "$response"
 
           attack_status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
-            --user 'admin:REDACTED_WEB_PASSWORD' \
+            --user "${WEB_USERNAME}:${WEB_PASSWORD}" \
             --header 'Content-Type: application/json' \
             --data '{"term":"<script>alert(1)</script>"}' \
             http://127.0.0.1:8080/api/search)"
@@ -81,6 +85,10 @@ jobs:
     name: UI tests over HTTP
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      WEB_USERNAME: admin
+      WEB_PASSWORD: ci_only_web_password
+      POSTGRES_PASSWORD: ci_only_database_password
 
     steps:
       - name: Check out repository
