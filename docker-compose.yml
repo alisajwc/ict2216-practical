@@ -1,4 +1,23 @@
 services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    image: practical-backend:local
+    container_name: practical-backend
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 3s
+
   git-server:
     build:
       context: .
@@ -29,6 +48,9 @@ services:
     image: httpd:2.4-alpine
     container_name: practical-web-server
     restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
 
     ports:
       - "8080:80"
@@ -55,7 +77,12 @@ services:
 
         LoadModule ssl_module modules/mod_ssl.so
         LoadModule socache_shmcb_module modules/mod_socache_shmcb.so
+        LoadModule proxy_module modules/mod_proxy.so
+        LoadModule proxy_http_module modules/mod_proxy_http.so
         Listen 443
+
+        ProxyPass "/api/" "http://backend:8000/api/"
+        ProxyPassReverse "/api/" "http://backend:8000/api/"
 
         <Directory "/usr/local/apache2/htdocs">
           AuthType Basic
@@ -63,6 +90,13 @@ services:
           AuthUserFile /usr/local/apache2/conf/.htpasswd
           Require valid-user
         </Directory>
+
+        <Location "/api/">
+          AuthType Basic
+          AuthName "Restricted Area"
+          AuthUserFile /usr/local/apache2/conf/.htpasswd
+          Require valid-user
+        </Location>
 
         <VirtualHost *:443>
           ServerName localhost
